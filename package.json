@@ -1,0 +1,102 @@
+{
+  "name": "zeta-ai-desktop",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Cliente visual local em PT-BR para OpenClaude via gRPC",
+  "main": "dist/main/main.js",
+  "author": {
+    "name": "Felip Souza (Zeta)",
+    "url": "https://github.com/felip1518"
+  },
+  "license": "MIT",
+  "scripts": {
+    "dev": "npm run build:main && concurrently -k \"npm:watch:main\" \"npm:dev:renderer\" \"npm:dev:electron\"",
+    "dev:renderer": "vite --host 127.0.0.1",
+    "dev:electron": "wait-on http://127.0.0.1:5173 dist/main/main.js dist/main/preload.js dist/main/ipc.js && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .",
+    "watch:main": "tsc -p tsconfig.main.json --watch --preserveWatchOutput",
+    "build:main": "tsc -p tsconfig.main.json",
+    "build:renderer": "vite build",
+    "build": "npm run build:main && npm run clean:dist && npm run build:renderer",
+    "test:stage24": "npm run build && node scripts/etapa24-smoke-tests.cjs",
+    "dist": "npm run dist:win",
+    "clean": "rimraf dist release node_modules/.vite",
+    "pack": "npm run build && electron-builder --dir",
+    "dist:win": "npm run build:main && npm run clean:dist && npm run build:renderer && electron-builder --win nsis portable",
+    "dist:portable": "npm run build:main && npm run clean:dist && npm run build:renderer && electron-builder --win portable",
+    "dist:setup": "npm run build:main && npm run clean:dist && npm run build:renderer && electron-builder --win nsis",
+    "clean:dist": "rimraf dist/renderer"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.0",
+    "@grpc/proto-loader": "^0.8.0",
+    "lucide-react": "^0.553.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^10.1.0",
+    "rehype-highlight": "^7.0.2",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^5.0.0",
+    "autoprefixer": "^10.4.21",
+    "concurrently": "^9.2.1",
+    "cross-env": "^10.0.0",
+    "electron": "^39.2.6",
+    "electron-builder": "^26.0.12",
+    "postcss": "^8.5.6",
+    "rimraf": "^6.1.0",
+    "tailwindcss": "^3.4.18",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.4",
+    "wait-on": "^9.0.3"
+  },
+  "build": {
+    "appId": "br.zeta.ai.desktop",
+    "productName": "Zeta AI Desktop",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    },
+    "asar": true,
+    "compression": "maximum",
+    "artifactName": "${productName}-${version}-${arch}.${ext}",
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Zeta AI Desktop",
+      "deleteAppDataOnUninstall": false,
+      "perMachine": false
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable-${arch}.${ext}"
+    },
+    "copyright": "Copyright (c) 2026 Zeta AI"
+  }
+}

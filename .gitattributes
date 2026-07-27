@@ -1,0 +1,17 @@
+# Garante LF para todos os arquivos de texto no checkout
+* text=auto eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.cjs text eol=lf
+*.mts text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+
+# Binários — sem conversão
+*.ico binary
+*.png binary
+*.jpg binary
+*.exe binary
+*.dat binary
