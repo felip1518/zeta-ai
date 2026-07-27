@@ -1,111 +1,123 @@
 # Zeta AI Desktop v1.1.0
 
-Cliente visual local em PT-BR para controlar o OpenClaude v0.26.0 via gRPC no Windows.
+Zeta AI Desktop is a local Windows client for controlling OpenClaude v0.26.0 over gRPC. The application interface is available in Brazilian Portuguese.
 
-## Recursos principais
+## Key features
 
-- **Tela inicial (HomeScreen)** com cards de ações rápidas, conectores e input integrado.
-- Chat local com histórico de sessões e **streaming de texto em tempo real**.
-- **Indicador de pensamento ("Pensando...")** com texto sendo gerado ao vivo e cursor piscando.
-- Recuperação de contexto por resumo local da sessão.
-- Seleção de workspace e pasta local do OpenClaude (persistido automaticamente).
-- **14 providers** com alternância dinâmica: Anthropic (Claude), Gemini, OpenAI, DeepSeek, OpenRouter, Ollama, LM Studio, GitHub Models, Codex, Custom OpenAI, xAI (Grok), Venice, Xiaomi MiMo e Groq.
-- Configuração de provider, modelo, base URL, API key e modo de permissão.
-- **Controles no Header**: permissão (Perguntar/Permitir/Negar), thinking level (Rápido/Normal/Profundo/Máximo), resumo da sessão e logs.
-- **Code blocks com numeração de linhas**, diff colorido (verde/vermelho) e botão copiar.
-- Validação manual de provider/modelo.
-- Painel de arquivos alterados com diff, abrir arquivo e desfazer alteração via Git.
-- Diagnóstico local de Node, npm, Bun, Git, OpenClaude, gRPC, provider e orquestrador.
-- Hardening local com API keys fora do `settings.json`, mascaramento de segredos e bloqueio de path traversal.
-- **Multi-runtime**: porta gRPC dinâmica por provider, processos isolados.
-- **Fallback automático de modelo** em caso de falha do provider.
-- Menu de contexto (botão direito) com Copiar/Colar/Recortar/Selecionar tudo.
-- Integração completa com OpenClaude v0.26.0 (descriptor-based vendor system).
+- Home screen with quick-action cards, connectors, and an integrated prompt field.
+- Local chat history with real-time text streaming.
+- Live thinking indicator with generated text and a blinking cursor.
+- Session context recovery from locally generated summaries.
+- Workspace and local OpenClaude folder selection with automatic persistence.
+- Dynamic switching between 14 providers: Anthropic, Gemini, OpenAI, DeepSeek, OpenRouter, Ollama, LM Studio, GitHub Models, Codex, Custom OpenAI, xAI, Venice, Xiaomi MiMo, and Groq.
+- Provider, model, base URL, API key, and permission-mode configuration.
+- Header controls for permission mode, thinking level, session summary, and local logs.
+- Code blocks with line numbers, colored diffs, and a copy button.
+- Manual provider and model validation.
+- Changed-files panel with diff inspection, file opening, and Git-based undo.
+- Local diagnostics for Node.js, npm, Bun, Git, OpenClaude, gRPC, providers, and the orchestrator.
+- Local security hardening with API keys stored outside `settings.json`, secret masking, and path-traversal protection.
+- Isolated provider runtimes with dynamically allocated gRPC ports.
+- Automatic model fallback when supported by the selected provider.
+- Native context menu with copy, paste, cut, and select-all actions.
+- OpenClaude v0.26.0 integration using its descriptor-based vendor system.
 
-## Orquestrador 1.0
+## Orchestrator 1.0
 
-O Orquestrador 1.0 é o fluxo multiagente local do Zeta AI Desktop. Ele não usa cloud própria nem execução remota: tudo roda contra o OpenClaude local via gRPC com runtime isolado por provider.
+Orchestrator 1.0 is Zeta AI Desktop's local multi-agent workflow. It does not use a proprietary cloud or remote execution service. All agents run through the selected local OpenClaude installation over gRPC, with an isolated runtime for each provider.
 
-Inclui:
+It includes:
 
-- CEO/CTO para estruturar missão e plano (com modelos independentes).
-- Escolha manual do CEO/CTO e lista de modelos disponíveis para delegar tarefas.
-- Benchmark de modelos com bloqueio de modelos defasados como candidato.
-- Tarefas por papel: Senior, Fullstack, Pleno, QA, Security e Reviewer.
-- Board de tarefas com status em tempo real.
-- Timeline de runs, mensagens, permissões e tool events.
-- ApprovalQueue para comandos e decisões sensíveis.
-- QA local baseado em scripts reais do `package.json`.
-- Reviewer com diff Git (`git diff HEAD --`) e bloqueio por achado crítico.
-- File locks e paralelismo controlado de até 2 tarefas sem sobreposição de arquivos.
-- Dashboard de custo/uso por modelo.
-- Relatório final auditável.
+- Independent CEO and CTO agents for mission definition and planning.
+- Manual CEO and CTO selection and a list of available models for task delegation.
+- Model benchmarking with outdated-model restrictions.
+- Role-based tasks for Senior, Fullstack, Mid-level, QA, Security, and Reviewer agents.
+- A real-time task board.
+- Run, message, permission, and tool-event timelines.
+- An approval queue for commands and sensitive decisions.
+- Local QA based on real scripts from `package.json`.
+- Git diff review with delivery blocking for critical findings.
+- File locks and controlled parallelism of up to two non-overlapping tasks.
+- Model cost and usage dashboard.
+- Auditable final reports.
 
-Não inclui:
+It does not include:
 
-- Marketplace de agentes.
-- Execução remota.
-- Cloud própria.
-- Autonomia sem aprovação.
+- An agent marketplace.
+- Remote execution.
+- A proprietary cloud service.
+- Unapproved autonomous execution.
 
-## Providers suportados (14)
+## Supported providers
 
-| Provider | Tipo | Modelo padrão |
-|----------|------|---------------|
-| Anthropic (Claude) | Nativo | claude-sonnet-4-6 |
-| Gemini | Nativo | gemini-3-flash-preview |
-| OpenAI | OpenAI-compatível | gpt-4o-mini |
-| DeepSeek | OpenAI-compatível | deepseek-chat |
-| OpenRouter | OpenAI-compatível | openrouter/free |
-| Ollama | OpenAI-compatível (local) | qwen2.5-coder:7b |
-| LM Studio | OpenAI-compatível (local) | local-model |
-| GitHub Models | GitHub | gpt-4o-mini |
-| Codex | OpenAI (Codex) | codex |
-| Custom OpenAI | OpenAI-compatível | modelo-personalizado |
-| xAI (Grok) | OpenAI-compatível | grok-4.3 |
-| Venice | OpenAI-compatível | venice-uncensored |
-| Xiaomi MiMo | OpenAI-compatível | mimo-v2.5-pro |
-| Groq | OpenAI-compatível | llama-3.3-70b-versatile |
+| Provider | Integration | Default model |
+|----------|-------------|---------------|
+| Anthropic | Native | `claude-sonnet-4-6` |
+| Gemini | Native | `gemini-3-flash-preview` |
+| OpenAI | OpenAI-compatible | `gpt-4o-mini` |
+| DeepSeek | OpenAI-compatible | `deepseek-chat` |
+| OpenRouter | OpenAI-compatible | `openrouter/free` |
+| Ollama | Local OpenAI-compatible | `qwen2.5-coder:7b` |
+| LM Studio | Local OpenAI-compatible | `local-model` |
+| GitHub Models | GitHub | `gpt-4o-mini` |
+| Codex | OpenAI Codex | `codex` |
+| Custom OpenAI | OpenAI-compatible | `custom-model` |
+| xAI | OpenAI-compatible | `grok-4.3` |
+| Venice | OpenAI-compatible | `venice-uncensored` |
+| Xiaomi MiMo | OpenAI-compatible | `mimo-v2.5-pro` |
+| Groq | OpenAI-compatible | `llama-3.3-70b-versatile` |
 
-## Como rodar em desenvolvimento
+## Development
+
+Requirements:
+
+- Windows 10 or later.
+- Node.js and npm.
+- Bun for the local OpenClaude runtime.
+- A local OpenClaude v0.26.0 checkout.
 
 ```powershell
-cd D:\Meus_Projetos\zeta_ai_desktop\zeta_ai
+git clone https://github.com/felip1518/zeta-ai.git
+cd zeta-ai
 npm install
 npm run dev
 ```
 
-## Validacao
+## Validation
 
 ```powershell
 npm run build
 npm run test:stage24
 ```
 
-`test:stage24` executa build completo e smoke tests finais do orquestrador.
+`test:stage24` runs a complete build followed by the orchestrator smoke-test suite.
 
-## Build Windows
+## Windows builds
 
 ```powershell
 npm run pack
 npm run dist:win
 ```
 
-Saidas principais:
+Main outputs:
 
-```txt
+```text
 release/win-unpacked/Zeta AI Desktop.exe
 release/Zeta AI Desktop-1.1.0-x64.exe
 release/Zeta AI Desktop-1.1.0-portable-x64.exe
 ```
 
-## Dados locais
+## Local data and security
 
-Os dados ficam em `%APPDATA%\Zeta AI Desktop`.
+Application data is stored under `%APPDATA%\Zeta AI Desktop` and is excluded from the repository.
 
-- `settings.json`: configuracoes sem API key em texto puro.
-- `settings-secrets.dat`: segredos criptografados via `safeStorage` quando disponivel.
-- `orchestrator.sqlite`: banco local do orquestrador.
-- Historico de sessoes locais.
+- `settings.json` contains non-secret configuration.
+- `settings-secrets.dat` stores secrets encrypted with Electron `safeStorage` when available.
+- `orchestrator.sqlite` stores local orchestrator state.
+- Session history remains local to the application data directory.
 
-O OpenClaude nao e embutido no executavel; a GUI aponta para a pasta local selecionada.
+OpenClaude is not bundled into the executable. The desktop client uses the local OpenClaude folder selected by the user.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
